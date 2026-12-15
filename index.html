@@ -21,7 +21,7 @@ button.alt{background:#1e2a47;color:#fff}
 .help{color:#d8e2f0;font-size:13px;line-height:1.5;text-align:center}
 .cm{display:flex;gap:8px;align-items:center;background:#0b1020;border:1px solid #1e2a47;border-radius:8px;padding:8px 10px;font-size:14px}
 .cm span{flex:1}.cm button{padding:6px 10px;font-size:13px}
-.list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.list{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .log{font-size:13px;color:#d8e2f0;display:flex;justify-content:space-between;border-bottom:1px solid #1e2a47;padding:4px 0}
 .small{font-size:13px;color:#b7c4d8;text-align:center}
 .alert{background:#2a1f05;border-color:#ffd54f;color:#ffd54f;text-align:center;display:none}
@@ -61,7 +61,9 @@ button.alt{background:#1e2a47;color:#fff}
 <div class="card">
   <label>কমেন্ট লাইব্রেরি (কপি করে YouTube-এ নিজে পেস্ট করুন)</label>
   <div class="small" id="lastc">এখনো কমেন্ট করা হয়নি</div>
+  <div class="row"><button class="alt" data-f="all">সব ২০০</button><button class="alt" data-f="en">English</button><button class="alt" data-f="bn">বাংলা</button></div>
   <button class="alt" id="rand">র‍্যান্ডম একটা কপি করুন</button>
+  <div class="list" id="clogl"></div>
   <div class="list" id="comments"></div>
   <div class="small">একই কমেন্ট বারবার দেবেন না; স্প্যাম ধরা পড়লে YouTube আটকে দেয়।</div>
 </div>
@@ -75,13 +77,13 @@ $('link').value=store.get('link','');
 $('interval').value=store.get('interval',10);
 let timerId=null, endAt=0, every=10;
 let xp=store.get('xp',0), xplog=store.get('xplog',[]), clog=store.get('clog',[]);
-const COMMENTS=[
-"Amazing stream, keep it up! 🔥","Love this content, so much energy!","Great vibes today, thank you for the stream!",
-"Best live on YouTube right now 💙","Really enjoying this, greetings from Bangladesh!","Such a fun stream, never gets boring!",
-"Thanks for streaming, you made my day 😊","Wonderful as always, keep shining!",
-"দারুণ লাইভ, চালিয়ে যান! 🔥","খুব ভালো লাগছে, অনেক শুভকামনা রইল 💙","আজকের লাইভটা একদম জমে গেছে!",
-"ধন্যবাদ লাইভে আসার জন্য, মন ভরে গেল 😊","সবসময়ের মতো সেরা, এগিয়ে যান!","বাংলাদেশ থেকে ভালোবাসা রইল ❤️",
-"এত সুন্দর কন্টেন্টের জন্য ধন্যবাদ!","আপনার লাইভ দেখতে সবসময় ভালো লাগে 🌟"];
+const EN_A=["Amazing stream","Love this live","Such great energy","Best stream today","This is so much fun","Wonderful content","Great vibes here","Really enjoying this","What a lovely live","Super entertaining"];
+const EN_B=["keep it up! 🔥","thank you for streaming 😊","you made my day!","greetings from Bangladesh 🇧🇩","never gets boring!","you deserve more love 💙","can't stop watching!","keep shining 🌟","sending lots of support!","please keep going ❤️"];
+const BN_A=["দারুণ লাইভ","অসাধারণ স্ট্রিম","আজকের লাইভটা জমে গেছে","খুব ভালো লাগছে","সেরা কন্টেন্ট","চমৎকার উপস্থাপনা","অনেক মজা পাচ্ছি","লাইভটা দারুণ চলছে","মন ভরে গেল","একদম পারফেক্ট"];
+const BN_B=["চালিয়ে যান! 🔥","ধন্যবাদ আপনাকে 😊","শুভকামনা রইল 💙","বাংলাদেশ থেকে ভালোবাসা ❤️","কখনো বোর লাগে না!","এগিয়ে যান, আমরা আছি 🌟","সবসময় পাশে আছি!","আরও এমন লাইভ চাই","অনেক অনেক ধন্যবাদ","আপনি সেরা!"];
+const COMMENTS=[];
+for(const [A,B,sep] of [[EN_A,EN_B,', '],[BN_A,BN_B,', ']])for(const x of A)for(const y of B)COMMENTS.push({t:x+sep+y,l:A===EN_A?'en':'bn'});
+let filter='all';
 const fmt=t=>new Date(t).toLocaleString('bn-BD',{dateStyle:'short',timeStyle:'short'});
 const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'এইমাত্র':m<60?m+' মিনিট আগে':Math.floor(m/60)+' ঘণ্টা '+(m%60)+' মিনিট আগে'};
 function showXp(){
@@ -90,15 +92,26 @@ function showXp(){
   $('xplog').innerHTML=xplog.slice(0,10).map(e=>'<div class="log"><span>'+fmt(e.t)+'</span><b>+'+e.p+'</b></div>').join('');
 }
 function showC(){
-  $('lastc').textContent=clog.length?'শেষ কমেন্ট কপি: '+ago(clog[0])+' ('+fmt(clog[0])+') • মোট '+clog.length+'টি':'এখনো কমেন্ট করা হয়নি';
+  $('lastc').textContent=clog.length?'শেষ কমেন্ট: '+ago(clog[0])+' ('+fmt(clog[0])+')':'এখনো কমেন্ট করা হয়নি';
+  $('clogl').innerHTML=clog.slice(0,10).map((t,i)=>'<div class="log"><span>'+fmt(t)+'</span><b>'+(i<clog.length-1?Math.round((t-clog[i+1])/60000)+' মিনিট পর':'প্রথম')+'</b></div>').join('');
 }
 async function copy(txt){
   try{await navigator.clipboard.writeText(txt)}catch{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
   clog.unshift(Date.now());clog=clog.slice(0,200);store.set('clog',clog);showC();
 }
-$('comments').innerHTML=COMMENTS.map((c,i)=>'<div class="cm"><span></span><button data-i="'+i+'">কপি</button></div>').join('');
-[...$('comments').children].forEach((el,i)=>{el.firstChild.textContent=COMMENTS[i];el.lastChild.onclick=e=>{copy(COMMENTS[i]);e.target.textContent='কপি হয়েছে';setTimeout(()=>e.target.textContent='কপি',1200)}});
-$('rand').onclick=()=>{const c=COMMENTS[Math.floor(Math.random()*COMMENTS.length)];copy(c);$('rand').textContent='কপি হয়েছে: '+c;setTimeout(()=>$('rand').textContent='র‍্যান্ডম একটা কপি করুন',2500)};
+function renderComments(){
+  const box=$('comments');box.innerHTML='';
+  COMMENTS.filter(c=>filter==='all'||c.l===filter).forEach(c=>{
+    const d=document.createElement('div');d.className='cm';
+    const sp=document.createElement('span');sp.textContent=c.t;
+    const bt=document.createElement('button');bt.textContent='কপি';
+    bt.onclick=()=>{copy(c.t);bt.textContent='কপি হয়েছে';setTimeout(()=>bt.textContent='কপি',1200)};
+    d.append(sp,bt);box.append(d);
+  });
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderComments()});
+renderComments();
+$('rand').onclick=()=>{const l=COMMENTS.filter(c=>filter==='all'||c.l===filter);const c=l[Math.floor(Math.random()*l.length)].t;copy(c);$('rand').textContent='কপি হয়েছে: '+c;setTimeout(()=>$('rand').textContent='র‍্যান্ডম একটা কপি করুন',2500)};
 showXp();showC();setInterval(()=>{showXp();showC()},30000);
 
 $('open').onclick=()=>{
