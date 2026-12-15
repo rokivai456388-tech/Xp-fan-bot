@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BM TOP FAN XP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#080b16;color:#fff;font-family:system-ui,sans-serif;display:flex;justify-content:center;padding:24px}
+main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:14px}
+h1{color:#00e5ff;text-align:center;margin:8px 0 0;font-size:28px}
+.sub{text-align:center;color:#b7c4d8;font-size:12px;letter-spacing:.1em;margin:0}
+.card{background:#111729;border:1px solid #1e2a47;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;color:#b7c4d8}
+input{background:#0b1020;border:1px solid #2a3a5f;border-radius:8px;color:#fff;padding:10px;font-size:15px;width:100%}
+button{background:#00e5ff;color:#06222a;border:0;border-radius:8px;padding:11px;font-size:15px;font-weight:600;cursor:pointer}
+button.alt{background:#1e2a47;color:#fff}
+.row{display:flex;gap:8px}.row button{flex:1}
+.status{text-align:center;color:#8cffb0;font-size:18px}
+.xp{text-align:center;color:#ffd54f;font-size:32px;font-weight:700}
+.help{color:#d8e2f0;font-size:13px;line-height:1.5;text-align:center}
+.alert{background:#2a1f05;border-color:#ffd54f;color:#ffd54f;text-align:center;display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>BM TOP FAN XP</h1>
+<p class="sub">LIVE COMPANION • XP REMINDER</p>
+
+<div class="card alert" id="alert">লাইভ XP চেক করুন। YouTube-এ Claim অপশন থাকলে নিজে Claim করুন।</div>
+
+<div class="card">
+  <label for="link">YouTube Live লিংক</label>
+  <input id="link" type="url" placeholder="https://www.youtube.com/watch?v=...">
+  <button id="open">YouTube-এ খুলুন</button>
+</div>
+
+<div class="card">
+  <div class="status" id="status">স্ট্যাটাস: বন্ধ</div>
+  <div class="status" id="timer"></div>
+  <label for="interval">রিমাইন্ডার (মিনিট)</label>
+  <input id="interval" type="number" min="1" max="120" value="10">
+  <div class="row"><button id="start">START</button><button class="alt" id="stop">STOP</button></div>
+</div>
+
+<div class="card">
+  <div class="xp" id="xp">0</div>
+  <div class="help">আমার XP (হাতে গোনা)</div>
+  <div class="row"><button id="plus">+1 XP পেয়েছি</button><button class="alt" id="reset">রিসেট</button></div>
+</div>
+
+<p class="help">এই পেজ XP তৈরি বা নিজে Claim করে না; শুধু সময় হলে মনে করায়। রিমাইন্ডারের জন্য এই ট্যাব খোলা রাখুন।</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+$('link').value=store.get('link','');
+$('interval').value=store.get('interval',10);
+let xp=store.get('xp',0), timerId=null, endAt=0, every=10;
+const showXp=()=>$('xp').textContent=xp;
+showXp();
+
+$('open').onclick=()=>{
+  const v=$('link').value.trim();
+  try{
+    const u=new URL(v);
+    const ok=u.protocol==='https:'&&(u.hostname.endsWith('youtube.com')||u.hostname==='youtu.be');
+    if(!ok)throw 0;
+    store.set('link',v);
+    window.open(v,'_blank','noopener');
+  }catch{alert('সঠিক https YouTube লিংক দিন')}
+};
+$('plus').onclick=()=>{xp++;store.set('xp',xp);showXp()};
+$('reset').onclick=()=>{xp=0;store.set('xp',xp);showXp()};
+
+function beep(){
+  try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.4)}catch{}
+}
+function fire(){
+  $('alert').style.display='block';
+  beep();
+  if('Notification' in window&&Notification.permission==='granted')
+    new Notification('লাইভ XP চেক করুন',{body:'YouTube-এ XP Claim অপশন থাকলে নিজে Claim করুন।'});
+}
+function render(){
+  const left=Math.max(0,endAt-Date.now());
+  const s=Math.ceil(left/1000);
+  $('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  if(left===0){fire();endAt=Date.now()+every*60000}
+}
+$('start').onclick=async()=>{
+  every=Math.min(120,Math.max(1,parseInt($('interval').value)||10));
+  $('interval').value=every;store.set('interval',every);
+  if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
+  $('alert').style.display='none';
+  endAt=Date.now()+every*60000;
+  clearInterval(timerId);timerId=setInterval(render,500);render();
+  $('status').textContent='স্ট্যাটাস: রিমাইন্ডার চালু';
+};
+$('stop').onclick=()=>{
+  clearInterval(timerId);timerId=null;
+  $('timer').textContent='';$('alert').style.display='none';
+  $('status').textContent='স্ট্যাটাস: বন্ধ';
+};
+</script>
+</body>
+</html>
