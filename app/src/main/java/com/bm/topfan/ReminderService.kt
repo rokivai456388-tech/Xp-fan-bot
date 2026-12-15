@@ -10,10 +10,11 @@ import android.os.Looper
 class ReminderService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var minutes = 0
+    private var every = 10
     private val tick = object : Runnable {
         override fun run() {
             minutes++
-            if (minutes % 10 == 0) notifyUser("লাইভ XP চেক করুন", "YouTube-এ XP Claim অপশন থাকলে নিজে Claim করুন।")
+            if (minutes % every == 0) notifyUser("লাইভ XP চেক করুন", "YouTube-এ XP Claim অপশন থাকলে নিজে Claim করুন।")
             handler.postDelayed(this, 60_000L)
         }
     }
@@ -26,6 +27,8 @@ class ReminderService : Service() {
         startForeground(1, notification("XP রিমাইন্ডার চালু", "প্রতি ১০ মিনিটে মনে করিয়ে দেওয়া হবে।"))
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        every = intent?.getIntExtra("minutes", 0)?.takeIf { it > 0 }
+            ?: getSharedPreferences("bm", MODE_PRIVATE).getInt("interval", 10)
         if (intent == null || intent.action == "START") {
             minutes = 0
             handler.removeCallbacks(tick)
