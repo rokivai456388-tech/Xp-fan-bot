@@ -24,6 +24,7 @@ button.alt{background:#1e2a47;color:#fff}
 .list{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .log{font-size:13px;color:#d8e2f0;display:flex;justify-content:space-between;border-bottom:1px solid #1e2a47;padding:4px 0}
 .small{font-size:13px;color:#b7c4d8;text-align:center}
+.top{position:sticky;top:8px;z-index:5;font-size:17px;padding:14px;box-shadow:0 4px 14px #0008}
 .alert{background:#2a1f05;border-color:#ffd54f;color:#ffd54f;text-align:center;display:none}
 </style>
 </head>
@@ -31,6 +32,8 @@ button.alt{background:#1e2a47;color:#fff}
 <main>
 <h1>BM TOP FAN XP</h1>
 <p class="sub">LIVE COMPANION • XP REMINDER</p>
+
+<button id="rand" class="top">🎲 র‍্যান্ডম কমেন্ট কপি করুন</button>
 
 <div class="card alert" id="alert">
   <div>লাইভ XP চেক করুন। YouTube-এ Claim অপশন থাকলে নিজে Claim করুন।</div>
@@ -68,7 +71,6 @@ button.alt{background:#1e2a47;color:#fff}
   <label>কমেন্ট লাইব্রেরি (কপি করে YouTube-এ নিজে পেস্ট করুন)</label>
   <div class="small" id="lastc">এখনো কমেন্ট করা হয়নি</div>
   <div class="row"><button class="alt" data-f="all">সব ৫০০</button><button class="alt" data-f="en">English</button><button class="alt" data-f="bn">বাংলা</button></div>
-  <button class="alt" id="rand">র‍্যান্ডম একটা কপি করুন</button>
   <div class="list" id="clogl"></div>
   <div class="list" id="comments"></div>
   <div class="small">একই কমেন্ট বারবার দেবেন না; স্প্যাম ধরা পড়লে YouTube আটকে দেয়।</div>
@@ -88,7 +90,9 @@ const EN_B=["keep it up! 🔥","thank you for streaming 😊","you made my day!"
 const BN_A=["দারুণ লাইভ","অসাধারণ স্ট্রিম","আজকের লাইভটা জমে গেছে","খুব ভালো লাগছে","সেরা কন্টেন্ট","চমৎকার উপস্থাপনা","অনেক মজা পাচ্ছি","লাইভটা দারুণ চলছে","মন ভরে গেল","একদম পারফেক্ট","দুর্দান্ত হচ্ছে","এই লাইভ মিস করা যায় না","অসম্ভব সুন্দর","আজকের দিনটা সেরা হলো","কী দারুণ পরিবেশ","একদম জমজমাট","প্রতিটা মুহূর্ত উপভোগ করছি","দুর্দান্ত এনার্জি","চমৎকার স্ট্রিম","এই কন্টেন্ট সত্যিই দারুণ","খুব সুন্দর লাগছে","দেখে মনটা ভালো হয়ে গেল","অনেক সুন্দর আয়োজন","একদম অসাধারণ","আজকের লাইভ দারুণ"];
 const BN_B=["চালিয়ে যান! 🔥","ধন্যবাদ আপনাকে 😊","শুভকামনা রইল 💙","বাংলাদেশ থেকে ভালোবাসা ❤️","কখনো বোর লাগে না!","এগিয়ে যান, আমরা আছি 🌟","সবসময় পাশে আছি!","আরও এমন লাইভ চাই","অনেক অনেক ধন্যবাদ","আপনি সেরা!","চলুন এগিয়ে যাই! 🚀","আপনি একজন লিজেন্ড 👏","চ্যাট থেকে হ্যালো 👋","খুব ভালোবাসি এটা 😍","এভাবেই থাকুন!","আপনার জন্য হাততালি 🎉","পুরো ভাইব ✨","আজকের কাজ দারুণ 💪","এখানে থাকতে পেরে গর্বিত 🙌","সবাইকে নিয়ে ভালো থাকুন"];
 const COMMENTS=[];
-for(const [A,B,l] of [[EN_A,EN_B,'en'],[BN_A,BN_B,'bn']])for(const x of A)for(const y of B.slice(0,10))COMMENTS.push({t:x+', '+y,l});
+const EM=['🔥','💙','😊','🌟','❤️','👏','🎉','🚀','✨','😍'];
+const hasEm=t=>/\p{Extended_Pictographic}/u.test(t);
+for(const [A,B,l] of [[EN_A,EN_B,'en'],[BN_A,BN_B,'bn']])for(const x of A)for(const y of B.slice(0,10)){let t=x+', '+y;if(!hasEm(t))t+=' '+EM[COMMENTS.length%EM.length];COMMENTS.push({t,l})}
 let used=store.get('used',[]);
 let filter='all';
 const fmt=t=>new Date(t).toLocaleString('bn-BD',{dateStyle:'short',timeStyle:'short'});
@@ -125,7 +129,7 @@ $('rand').onclick=()=>{
   let fresh=l.filter(c=>!used.includes(c.t));
   if(!fresh.length){used=used.filter(u=>!l.some(c=>c.t===u));store.set('used',used);fresh=l}
   const c=fresh[Math.floor(Math.random()*fresh.length)].t;
-  copy(c);renderComments();$('rand').textContent='কপি হয়েছে: '+c;setTimeout(()=>$('rand').textContent='র‍্যান্ডম একটা কপি করুন',2500)};
+  copy(c);renderComments();$('rand').textContent='✅ কপি হয়েছে: '+c;setTimeout(()=>$('rand').textContent='🎲 র‍্যান্ডম কমেন্ট কপি করুন',2500)};
 showXp();showC();setInterval(()=>{showXp();showC()},30000);
 
 $('open').onclick=()=>{
