@@ -32,7 +32,10 @@ button.alt{background:#1e2a47;color:#fff}
 <h1>BM TOP FAN XP</h1>
 <p class="sub">LIVE COMPANION • XP REMINDER</p>
 
-<div class="card alert" id="alert">লাইভ XP চেক করুন। YouTube-এ Claim অপশন থাকলে নিজে Claim করুন।</div>
+<div class="card alert" id="alert">
+  <div>লাইভ XP চেক করুন। YouTube-এ Claim অপশন থাকলে নিজে Claim করুন।</div>
+  <div class="row"><button id="adone">কমেন্ট করেছি</button><button class="alt" id="askip">করিনি</button></div>
+</div>
 
 <div class="card">
   <label for="link">YouTube Live লিংক</label>
@@ -46,6 +49,9 @@ button.alt{background:#1e2a47;color:#fff}
   <label for="interval">রিমাইন্ডার (মিনিট)</label>
   <input id="interval" type="number" min="1" max="120" value="10">
   <div class="row"><button id="start">START</button><button class="alt" id="stop">STOP</button></div>
+  <div class="small">START একবার চাপলেই হবে; প্রতিবার সিগন্যালের পর নিজে আবার চালু হয়।</div>
+  <div class="small" id="sigsum"></div>
+  <div class="list" id="sigl"></div>
 </div>
 
 <div class="card">
@@ -61,7 +67,7 @@ button.alt{background:#1e2a47;color:#fff}
 <div class="card">
   <label>কমেন্ট লাইব্রেরি (কপি করে YouTube-এ নিজে পেস্ট করুন)</label>
   <div class="small" id="lastc">এখনো কমেন্ট করা হয়নি</div>
-  <div class="row"><button class="alt" data-f="all">সব ২০০</button><button class="alt" data-f="en">English</button><button class="alt" data-f="bn">বাংলা</button></div>
+  <div class="row"><button class="alt" data-f="all">সব ৫০০</button><button class="alt" data-f="en">English</button><button class="alt" data-f="bn">বাংলা</button></div>
   <button class="alt" id="rand">র‍্যান্ডম একটা কপি করুন</button>
   <div class="list" id="clogl"></div>
   <div class="list" id="comments"></div>
@@ -77,12 +83,13 @@ $('link').value=store.get('link','');
 $('interval').value=store.get('interval',10);
 let timerId=null, endAt=0, every=10;
 let xp=store.get('xp',0), xplog=store.get('xplog',[]), clog=store.get('clog',[]);
-const EN_A=["Amazing stream","Love this live","Such great energy","Best stream today","This is so much fun","Wonderful content","Great vibes here","Really enjoying this","What a lovely live","Super entertaining"];
-const EN_B=["keep it up! 🔥","thank you for streaming 😊","you made my day!","greetings from Bangladesh 🇧🇩","never gets boring!","you deserve more love 💙","can't stop watching!","keep shining 🌟","sending lots of support!","please keep going ❤️"];
-const BN_A=["দারুণ লাইভ","অসাধারণ স্ট্রিম","আজকের লাইভটা জমে গেছে","খুব ভালো লাগছে","সেরা কন্টেন্ট","চমৎকার উপস্থাপনা","অনেক মজা পাচ্ছি","লাইভটা দারুণ চলছে","মন ভরে গেল","একদম পারফেক্ট"];
-const BN_B=["চালিয়ে যান! 🔥","ধন্যবাদ আপনাকে 😊","শুভকামনা রইল 💙","বাংলাদেশ থেকে ভালোবাসা ❤️","কখনো বোর লাগে না!","এগিয়ে যান, আমরা আছি 🌟","সবসময় পাশে আছি!","আরও এমন লাইভ চাই","অনেক অনেক ধন্যবাদ","আপনি সেরা!"];
+const EN_A=["Amazing stream","Love this live","Such great energy","Best stream today","This is so much fun","Wonderful content","Great vibes here","Really enjoying this","What a lovely live","Super entertaining","Pure quality","This made my day","Absolutely brilliant","Fantastic live","Such a warm community","Loving every minute","Top class content","So glad I joined","What a show","Incredible vibes","This is gold","Unreal energy","Such a chill stream","Honestly the best","Big fan of this live"];
+const EN_B=["keep it up! 🔥","thank you for streaming 😊","you made my day!","greetings from Bangladesh 🇧🇩","never gets boring!","you deserve more love 💙","can't stop watching!","keep shining 🌟","sending lots of support!","please keep going ❤️","let's go! 🚀","what a legend 👏","more of this please!","hello from the chat 👋","absolutely love it 😍","stay awesome!","cheering for you 🎉","this stream is a vibe ✨","great job today 💪","proud to be here 🙌"];
+const BN_A=["দারুণ লাইভ","অসাধারণ স্ট্রিম","আজকের লাইভটা জমে গেছে","খুব ভালো লাগছে","সেরা কন্টেন্ট","চমৎকার উপস্থাপনা","অনেক মজা পাচ্ছি","লাইভটা দারুণ চলছে","মন ভরে গেল","একদম পারফেক্ট","দুর্দান্ত হচ্ছে","এই লাইভ মিস করা যায় না","অসম্ভব সুন্দর","আজকের দিনটা সেরা হলো","কী দারুণ পরিবেশ","একদম জমজমাট","প্রতিটা মুহূর্ত উপভোগ করছি","দুর্দান্ত এনার্জি","চমৎকার স্ট্রিম","এই কন্টেন্ট সত্যিই দারুণ","খুব সুন্দর লাগছে","দেখে মনটা ভালো হয়ে গেল","অনেক সুন্দর আয়োজন","একদম অসাধারণ","আজকের লাইভ দারুণ"];
+const BN_B=["চালিয়ে যান! 🔥","ধন্যবাদ আপনাকে 😊","শুভকামনা রইল 💙","বাংলাদেশ থেকে ভালোবাসা ❤️","কখনো বোর লাগে না!","এগিয়ে যান, আমরা আছি 🌟","সবসময় পাশে আছি!","আরও এমন লাইভ চাই","অনেক অনেক ধন্যবাদ","আপনি সেরা!","চলুন এগিয়ে যাই! 🚀","আপনি একজন লিজেন্ড 👏","চ্যাট থেকে হ্যালো 👋","খুব ভালোবাসি এটা 😍","এভাবেই থাকুন!","আপনার জন্য হাততালি 🎉","পুরো ভাইব ✨","আজকের কাজ দারুণ 💪","এখানে থাকতে পেরে গর্বিত 🙌","সবাইকে নিয়ে ভালো থাকুন"];
 const COMMENTS=[];
-for(const [A,B,sep] of [[EN_A,EN_B,', '],[BN_A,BN_B,', ']])for(const x of A)for(const y of B)COMMENTS.push({t:x+sep+y,l:A===EN_A?'en':'bn'});
+for(const [A,B,l] of [[EN_A,EN_B,'en'],[BN_A,BN_B,'bn']])for(const x of A)for(const y of B.slice(0,10))COMMENTS.push({t:x+', '+y,l});
+let used=store.get('used',[]);
 let filter='all';
 const fmt=t=>new Date(t).toLocaleString('bn-BD',{dateStyle:'short',timeStyle:'short'});
 const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'এইমাত্র':m<60?m+' মিনিট আগে':Math.floor(m/60)+' ঘণ্টা '+(m%60)+' মিনিট আগে'};
@@ -96,6 +103,8 @@ function showC(){
   $('clogl').innerHTML=clog.slice(0,10).map((t,i)=>'<div class="log"><span>'+fmt(t)+'</span><b>'+(i<clog.length-1?Math.round((t-clog[i+1])/60000)+' মিনিট পর':'প্রথম')+'</b></div>').join('');
 }
 async function copy(txt){
+  if(!used.includes(txt)){used.push(txt);store.set('used',used)}
+  if(sig[0]&&sig[0].s==='pending'){sig[0].s='done';store.set('sig',sig);$('alert').style.display='none';showSig()}
   try{await navigator.clipboard.writeText(txt)}catch{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
   clog.unshift(Date.now());clog=clog.slice(0,200);store.set('clog',clog);showC();
 }
@@ -103,15 +112,20 @@ function renderComments(){
   const box=$('comments');box.innerHTML='';
   COMMENTS.filter(c=>filter==='all'||c.l===filter).forEach(c=>{
     const d=document.createElement('div');d.className='cm';
-    const sp=document.createElement('span');sp.textContent=c.t;
+    const sp=document.createElement('span');sp.textContent=c.t;if(used.includes(c.t))d.style.opacity='.45';
     const bt=document.createElement('button');bt.textContent='কপি';
-    bt.onclick=()=>{copy(c.t);bt.textContent='কপি হয়েছে';setTimeout(()=>bt.textContent='কপি',1200)};
+    bt.onclick=()=>{copy(c.t);d.style.opacity='.45';bt.textContent='কপি হয়েছে';setTimeout(()=>bt.textContent='কপি',1200)};
     d.append(sp,bt);box.append(d);
   });
 }
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderComments()});
 renderComments();
-$('rand').onclick=()=>{const l=COMMENTS.filter(c=>filter==='all'||c.l===filter);const c=l[Math.floor(Math.random()*l.length)].t;copy(c);$('rand').textContent='কপি হয়েছে: '+c;setTimeout(()=>$('rand').textContent='র‍্যান্ডম একটা কপি করুন',2500)};
+$('rand').onclick=()=>{
+  const l=COMMENTS.filter(c=>filter==='all'||c.l===filter);
+  let fresh=l.filter(c=>!used.includes(c.t));
+  if(!fresh.length){used=used.filter(u=>!l.some(c=>c.t===u));store.set('used',used);fresh=l}
+  const c=fresh[Math.floor(Math.random()*fresh.length)].t;
+  copy(c);renderComments();$('rand').textContent='কপি হয়েছে: '+c;setTimeout(()=>$('rand').textContent='র‍্যান্ডম একটা কপি করুন',2500)};
 showXp();showC();setInterval(()=>{showXp();showC()},30000);
 
 $('open').onclick=()=>{
@@ -125,37 +139,65 @@ $('open').onclick=()=>{
   }catch{alert('সঠিক https YouTube লিংক দিন')}
 };
 $('plus').onclick=()=>{const p=Math.max(1,parseInt($('pts').value)||1);xp+=p;xplog.unshift({t:Date.now(),p});xplog=xplog.slice(0,200);store.set('xp',xp);store.set('xplog',xplog);showXp()};
-$('reset').onclick=()=>{if(!confirm('XP ও সব লগ মুছে ফেলবেন?'))return;xp=0;xplog=[];clog=[];store.set('xp',0);store.set('xplog',[]);store.set('clog',[]);showXp();showC()};
+$('reset').onclick=()=>{if(!confirm('XP ও সব লগ মুছে ফেলবেন?'))return;xp=0;xplog=[];clog=[];sig=[];used=[];store.set('sig',[]);store.set('used',[]);store.set('xp',0);store.set('xplog',[]);store.set('clog',[]);showXp();showC();showSig();renderComments()};
 
 function beep(){
   try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.4)}catch{}
 }
-function fire(){
-  $('alert').style.display='block';
-  beep();
-  if('Notification' in window&&Notification.permission==='granted')
-    new Notification('লাইভ XP চেক করুন',{body:'YouTube-এ XP Claim অপশন থাকলে নিজে Claim করুন।'});
+let sig=store.get('sig',[]);
+const LBL={pending:'⏳ অপেক্ষায়',done:'✔ কমেন্ট করেছি',skip:'✖ করিনি',missed:'⚠ মিস'};
+function showSig(){
+  const n=k=>sig.filter(x=>x.s===k).length;
+  $('sigsum').textContent=sig.length?'সিগন্যাল '+sig.length+' • কমেন্ট করেছি '+n('done')+' • করিনি '+n('skip')+' • মিস '+n('missed'):'';
+  $('sigl').innerHTML=sig.slice(0,15).map(x=>'<div class="log"><span>'+fmt(x.t)+'</span><b>'+LBL[x.s]+'</b></div>').join('');
 }
+function addSignal(t,loud){
+  if(sig[0]&&sig[0].s==='pending')sig[0].s='missed';
+  sig.unshift({t,s:loud?'pending':'missed'});sig=sig.slice(0,200);store.set('sig',sig);showSig();
+  if(loud){
+    $('alert').style.display='block';beep();
+    if('Notification' in window&&Notification.permission==='granted')
+      new Notification('লাইভ XP চেক করুন',{body:'YouTube-এ XP Claim অপশন থাকলে নিজে Claim করুন।'});
+  }
+}
+function mark(s){if(sig[0]&&sig[0].s==='pending'){sig[0].s=s;store.set('sig',sig);showSig()}$('alert').style.display='none'}
+$('adone').onclick=()=>mark('done');$('askip').onclick=()=>mark('skip');
+function save(on){store.set('timer',{on,every,endAt})}
 function render(){
-  const left=Math.max(0,endAt-Date.now());
-  const s=Math.ceil(left/1000);
+  const now=Date.now();
+  if(now>=endAt){
+    // catch up on every signal that came due, even if the tab was asleep
+    while(endAt<=now){const last=endAt+every*60000>now;addSignal(endAt,last);endAt+=every*60000}
+    save(true);
+  }
+  const s=Math.ceil((endAt-now)/1000);
   $('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-  if(left===0){fire();endAt=Date.now()+every*60000}
 }
+let wake=null;
+async function keepAwake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.onrelease=()=>wake=null}}catch{}}
+function run(){
+  clearInterval(timerId);timerId=setInterval(render,500);render();
+  $('status').textContent='স্ট্যাটাস: রিমাইন্ডার চালু (নিজে নিজে চলতে থাকবে)';keepAwake();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&timerId){render();keepAwake()}});
 $('start').onclick=async()=>{
   every=Math.min(120,Math.max(1,parseInt($('interval').value)||10));
   $('interval').value=every;store.set('interval',every);
   if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
-  $('alert').style.display='none';
-  endAt=Date.now()+every*60000;
-  clearInterval(timerId);timerId=setInterval(render,500);render();
-  $('status').textContent='স্ট্যাটাস: রিমাইন্ডার চালু';
+  endAt=Date.now()+every*60000;save(true);run();
 };
 $('stop').onclick=()=>{
-  clearInterval(timerId);timerId=null;
+  clearInterval(timerId);timerId=null;save(false);
+  if(wake){wake.release();wake=null}
   $('timer').textContent='';$('alert').style.display='none';
   $('status').textContent='স্ট্যাটাস: বন্ধ';
 };
+showSig();
+(function resume(){
+  const t=store.get('timer',null);
+  if(t&&t.on){every=t.every;endAt=t.endAt;run();
+    if(sig[0]&&sig[0].s==='pending')$('alert').style.display='block'}
+})();
 </script>
 </body>
 </html>
