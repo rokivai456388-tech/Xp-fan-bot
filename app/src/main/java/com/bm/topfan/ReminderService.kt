@@ -26,19 +26,19 @@ class ReminderService : Service() {
         startForeground(1, notification("XP রিমাইন্ডার চালু", "প্রতি ১০ মিনিটে মনে করিয়ে দেওয়া হবে।"))
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == "START") {
+        if (intent == null || intent.action == "START") {
             minutes = 0
             handler.removeCallbacks(tick)
             handler.postDelayed(tick, 60_000L)
         }
         return START_STICKY
     }
-    private fun notification(title: String, body: String): Notification {
+    private fun notification(title: String, body: String, ongoing: Boolean = true): Notification {
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "bm_xp") else Notification.Builder(this)
-        return b.setContentTitle(title).setContentText(body).setSmallIcon(android.R.drawable.ic_dialog_info).setOngoing(true).build()
+        return b.setContentTitle(title).setContentText(body).setSmallIcon(android.R.drawable.ic_dialog_info).setOngoing(ongoing).build()
     }
     private fun notifyUser(title: String, body: String) {
-        getSystemService(NotificationManager::class.java).notify(2, notification(title, body))
+        getSystemService(NotificationManager::class.java).notify(2, notification(title, body, false))
     }
     override fun onDestroy() {
         handler.removeCallbacks(tick)
